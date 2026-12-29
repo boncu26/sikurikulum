@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM-Kurikulum | SMA Negeri 1 Mendo Barat</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Print View Styles */
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            @page { size: A4 portrait; margin: 1.5cm; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity"></div>
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-navy-900 text-white transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col shadow-xl no-print">
+            <!-- Brand Header -->
+            <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-800 bg-navy-950/50">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center shadow-lg shrink-0">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h1 class="font-bold text-base tracking-tight text-white truncate">SIM-Kurikulum</h1>
+                    <p class="text-xs text-slate-400 truncate">SMAN 1 Mendo Barat</p>
+                </div>
+                <button onclick="toggleSidebar()" class="ml-auto lg:hidden text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 overflow-y-auto px-4 py-4 space-y-1.5" id="sidebar-nav">
+                <div class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Menu Utama</div>
+                
+                <button onclick="switchPage('dashboard')" data-page="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-sm">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard Utama</span>
+                </button>
+
+                <button onclick="switchPage('jadwal-mengajar')" data-page="jadwal-mengajar" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                    <span>Jadwal Mengajar Guru</span>
+                </button>
+
+                <button onclick="switchPage('jadwal-ujian')" data-page="jadwal-ujian" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    <span>Jadwal Ujian & TKA</span>
+                </button>
+
+                <div class="px-3 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Monitoring & Evaluasi</div>
+
+                <button onclick="switchPage('perangkat-guru')" data-page="perangkat-guru" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="folder-check" class="w-5 h-5"></i>
+                    <span>Perangkat Ajar Guru</span>
+                </button>
+
+                <button onclick="switchPage('supervisi-guru')" data-page="supervisi-guru" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                    <span>Jadwal Supervisi Guru</span>
+                </button>
+
+                <button onclick="switchPage('guru-wali')" data-page="guru-wali" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span>Pelaporan Guru Wali</span>
+                </button>
+
+                <div class="px-3 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Laporan Eksekutif</div>
+
+                <button onclick="switchPage('laporan-kepsek')" data-page="laporan-kepsek" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+                    <i data-lucide="file-bar-chart" class="w-5 h-5"></i>
+                    <span>Laporan Kepala Sekolah</span>
+                </button>
+            </nav>
+
+            <!-- User Profile Footer -->
+            <div class="p-4 border-t border-slate-800 bg-navy-950/30">
+                <div class="flex items-center gap-3 px-2">
+                    <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center text-sm font-bold text-emerald-400 border border-slate-600">
+                        WK
+                    </div>
+                    <div class="overflow-hidden flex-1">
+                        <p class="text-sm font-semibold text-white truncate">Waka Kurikulum</p>
+                        <p class="text-xs text-slate-400 truncate">TA 2025/2026 • Ganjil</p>
+                    </div>
+                    <button onclick="resetDemoData()" title="Reset Data Demo" class="text-slate-400 hover:text-amber-400 transition-colors p-1">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- Top Header Bar -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0 no-print">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                    <div>
+                        <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Utama</h2>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Kurikulum Merdeka
+                    </span>
+                    <button onclick="switchPage('laporan-kepsek')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Cetak Laporan</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Content -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" id="main-content">
+                <!-- Pages will be dynamically rendered here -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Reusable Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 backdrop-blur-sm no-print">
+        <div id="modal-content" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform transition-all border border-slate-200">
+            <!-- Modal Body injected dynamically -->
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Main Application Script -->
+    <script>
+        // ==========================================
+        // 1. INITIAL DATA & LOCAL STORAGE STATE
+        // ==========================================
+        const STORAGE_KEY = 'sim_kurikulum_sman1_mendobarat_v1';
+
+        const defaultData = {
+            jadwalMengajar: [
+                { id: 1, hari: 'Senin', jam: '07.30 - 09.00', kelas: 'X-1', mapel: 'Matematika', guru: 'Budi Santoso, S.Pd.', jp: 4, ruang: 'R.101' },
+                { id: 2, hari: 'Senin', jam: '09.15 - 10.45', kelas: 'XI-IPA 1', mapel: 'Fisika', guru: 'Siti Aminah, M.Pd.', jp: 4, ruang: 'Lab Fisika' },
+                { id: 3, hari: 'Selasa', jam: '07.30 - 09.00', kelas: 'XII-IPA 1', mapel: 'Bahasa Indonesia', guru: 'Dra. Hj. Nurhayati', jp: 4, ruang: 'R.301' },
+                { id: 4, hari: 'Selasa', jam: '10.45 - 12.15', kelas: 'X-2', mapel: 'Informatika', guru: 'Rizky Pratama, S.Kom.', jp: 3, ruang: 'Lab Komputer' },
+                { id: 5, hari: 'Rabu', jam: '07.30 - 09.00', kelas: 'XI-IPS 1', mapel: 'Ekonomi', guru: 'Hendri Wijaya, S.E.', jp: 4, ruang: 'R.204' },
+                { id: 6, hari: 'Rabu', jam: '09.15 - 10.45', kelas: 'XII-IPS 1', mapel: 'Sejarah', guru: 'Dewi Lestari, S.Pd.', jp: 3, ruang: 'R.304' },
+                { id: 7, hari: 'Kamis', jam: '07.30 - 09.00', kelas: 'X-1', mapel: 'Bahasa Inggris', guru: 'Rina Kurniawati, S.Pd.', jp: 3, ruang: 'R.101' },
+                { id: 8, hari: 'Jumat', jam: '07.30 - 09.00', kelas: 'XI-IPA 2', mapel: 'Biologi', guru: 'Ahmad Fauzi, S.Pd.', jp: 4, ruang: 'Lab Biologi' },
+            ],
+            jadwalUjian: [
+                // UTS
+                { id: 101, jenis: 'UTS', semester: 'Ganjil', tanggal: '2026-10-12', waktu: '07.30 - 09.00', mapel: 'Matematika Umum', kelas: 'X, XI, XII', ruang: 'R.101 - R.306', pengawas: 'Budi Santoso, S.Pd.', keterangan: 'Sesi 1' },
+                { id: 102, jenis: 'UTS', semester: 'Ganjil', tanggal: '2026-10-12', waktu: '09.30 - 11.00', mapel: 'Bahasa Indonesia', kelas: 'X, XI, XII', ruang: 'R.101 - R.306', pengawas: 'Dra. Hj. Nurhayati', keterangan: 'Sesi 2' },
+                { id: 103, jenis: 'UTS', semester: 'Genap', tanggal: '2027-03-15', waktu: '07.30 - 09.00', mapel: 'Bahasa Inggris', kelas: 'X, XI', ruang: 'R.101 - R.206', pengawas: 'Rina Kurniawati, S.Pd.', keterangan: 'Sesi 1' },
+                // Tes Minat Bakat
+                { id: 201, jenis: 'MinatBakat', semester: 'Ganjil', tanggal: '2026-09-20', waktu: '08.00 - 11.00', mapel: 'Psikotes & Peminatan', kelas: 'X-1 s.d X-4', ruang: 'Aula Utama', pengawas: 'Mega Puspita, S.Psi (BK)', keterangan: 'Tahap 1' },
+                { id: 202, jenis: 'MinatBakat', semester: 'Ganjil', tanggal: '2026-09-21', waktu: '08.00 - 11.00', mapel: 'Asesmen Gaya Belajar', kelas: 'X-5 s.d X-8', ruang: 'Lab Komputer 1', pengawas: 'Dian Sari, S.Pd (BK)', keterangan: 'Tahap 2' },
+                // TKA
+                { id: 301, jenis: 'TKA', semester: 'Ganjil', tanggal: '2026-11-05', waktu: '07.30 - 09.30', mapel: 'Simulasi TKA Sains', kelas: 'XII-IPA', ruang: 'Lab Komputer 1 & 2', pengawas: 'Rizky Pratama, S.Kom.', keterangan: 'Simulasi' },
+                { id: 302, jenis: 'TKA', semester: 'Genap', tanggal: '2027-02-18', waktu: '07.30 - 09.30', mapel: 'TKA Literasi & Numerasi', kelas: 'XII Semua', ruang: 'Aula & Lab Kom', pengawas: 'Tim Kurikulum', keterangan: 'Pelaksanaan Utama' },
+            ],
+            perangkatGuru: [
+                { id: 1, guru: 'Budi Santoso, S.Pd.', mapel: 'Matematika', atp: true, modul: true, prota: true, promes: true, kktp: true, asesmen: true, status: 'Lengkap', tanggal: '2026-07-20', catatan: 'Sangat baik, sudah tervalidasi.' },
+                { id: 2, guru: 'Siti Aminah, M.Pd.', mapel: 'Fisika', atp: true, modul: true, prota: true, promes: true, kktp: true, asesmen: true, status: 'Lengkap', tanggal: '2026-07-22', catatan: 'Lengkap beserta rubrik praktikum.' },
+                { id: 3, guru: 'Dra. Hj. Nurhayati', mapel: 'Bahasa Indonesia', atp: true, modul: true, prota: true, promes: false, kktp: true, asesmen: true, status: 'Revisi', tanggal: '2026-07-25', catatan: 'Harap melengkapi alokasi minggu efektif Promes.' },
+                { id: 4, guru: 'Rizky Pratama, S.Kom.', mapel: 'Informatika', atp: true, modul: true, prota: true, promes: true, kktp: false, asesmen: false, status: 'Belum Lengkap', tanggal: '-', catatan: 'Menunggu unggahan KKTP & Asesmen sumatif.' },
+                { id: 5, guru: 'Hendri Wijaya, S.E.', mapel: 'Ekonomi', atp: true, modul: true, prota: true, promes: true, kktp: true, asesmen: true, status: 'Lengkap', tanggal: '2026-07-19', catatan: 'Sesuai format Kurikulum Merdeka.' },
+                { id: 6, guru: 'Dewi Lestari, S.Pd.', mapel: 'Sejarah', atp: true, modul: false, prota: true, promes: true, kktp: false, asesmen: false, status: 'Belum Lengkap', tanggal: '-', catatan: 'Modul ajar Bab 2 belum diunggah.' },
+                { id: 7, guru: 'Rina Kurniawati, S.Pd.', mapel: 'Bahasa Inggris', atp: true, modul: true, prota: true, promes: true, kktp: true, asesmen: true, status: 'Lengkap', tanggal: '2026-07-21', catatan: 'Sudah disetujui.' },
+                { id: 8, guru: 'Ahmad Fauzi, S.Pd.', mapel: 'Biologi', atp: true, modul: true, prota: true, promes: true, kktp: true, asesmen: false, status: 'Revisi', tanggal: '2026-07-28', catatan: 'Perbaiki instrumen asesmen keterampilan.' },
+            ],
+            supervisiGuru: [
+                { id: 1, guru: 'Budi Santoso, S.Pd.', mapel: 'Matematika', supervisor: 'Kepala Sekolah', tanggal: '2026-08-18', jam: '08.00', tahap: 'Pasca-Observasi', skor: 92, status: 'Selesai', catatan: 'Pengelolaan kelas aktif dan media ajar variatif.' },
+                { id: 2, guru: 'Siti Aminah, M.Pd.', mapel: 'Fisika', supervisor: 'Waka Kurikulum', tanggal: '2026-08-22', jam: '09.15', tahap: 'Observasi', skor: 88, status: 'Berlangsung', catatan: 'Praktikum berjalan tertib.' },
+                { id: 3, guru: 'Dra. Hj. Nurhayati', mapel: 'Bahasa Indonesia', supervisor: 'Kepala Sekolah', tanggal: '2026-09-02', jam: '07.30', tahap: 'Pra-Observasi', skor: 0, status: 'Terjadwal', catatan: 'Persiapan perangkat modul ajar.' },
+                { id: 4, guru: 'Rizky Pratama, S.Kom.', mapel: 'Informatika', supervisor: 'Waka Kurikulum', tanggal: '2026-09-05', jam: '10.45', tahap: 'Pra-Observasi', skor: 0, status: 'Terjadwal', catatan: 'Fokus pada diferensiasi belajar di lab.' },
+                { id: 5, guru: 'Hendri Wijaya, S.E.', mapel: 'Ekonomi', supervisor: 'Waka Kurikulum', tanggal: '2026-08-14', jam: '09.15', tahap: 'Pasca-Observasi', skor: 90, status: 'Selesai', catatan: 'Sangat baik dalam memberikan umpan balik siswa.' },
+            ],
+            guruWali: [
+                { id: 1, kelas: 'X-1', wali: 'Budi Santoso, S.Pd.', periode: 'Oktober 2026', kehadiran: 96.5, akademik: 'Baik', catatan: 'Tidak ada kendala berarti, 2 siswa ikut olimpiade.', status: 'Sudah Lapor' },
+                { id: 2, kelas: 'X-2', wali: 'Rizky Pratama, S.Kom.', periode: 'Oktober 2026', kehadiran: 94.2, akademik: 'Cukup Baik', catatan: 'Perlu pemantauan kehadiran 1 siswa (sakit berkepanjangan).', status: 'Menunggu Verifikasi' },
+                { id: 3, kelas: 'XI-IPA 1', wali: 'Siti Aminah, M.Pd.', periode: 'Oktober 2026', kehadiran: 97.8, akademik: 'Sangat Baik', catatan: 'Nilai rata-rata UTS meningkat 5% dibanding semester lalu.', status: 'Sudah Lapor' },
+                { id: 4, kelas: 'XI-IPS 1', wali: 'Hendri Wijaya, S.E.', periode: 'Oktober 2026', kehadiran: 92.0, akademik: 'Cukup', catatan: 'Belum mengumpulkan rekap nilai tugas.', status: 'Belum Lapor' },
+                { id: 5, kelas: 'XII-IPA 1', wali: 'Dra. Hj. Nurhayati', periode: 'Oktober 2026', kehadiran: 98.1, akademik: 'Sangat Baik', catatan: 'Fokus persiapan TKA dan SNBP berjalan kondusif.', status: 'Menunggu Verifikasi' },
+                { id: 6, kelas: 'XII-IPS 1', wali: 'Dewi Lestari, S.Pd.', periode: 'Oktober 2026', kehadiran: 95.0, akademik: 'Baik', catatan: 'Laporan sedang dalam tahap finalisasi.', status: 'Belum Lapor' },
+            ]
+        };
+
+        let appData = loadData();
+        let currentPage = 'dashboard';
+        let currentUjianTab = 'UTS';
+        let chartInstance1 = null;
+        let chartInstance2 = null;
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultData));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+            }
+        }
+
+        function resetDemoData() {
+            appData = JSON.parse(JSON.stringify(defaultData));
+            saveData();
+            renderCurrentPage();
+            showToast('Data demo berhasil dikembalikan ke semula.', 'success');
+        }
+
+        // ==========================================
+        // 2. UI HELPERS (Sidebar, Toast, Modal)
+        // ==========================================
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-emerald-600 text-white border-emerald-700' 
+                : 'bg-rose-600 text-white border-rose-700';
+            
+            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal(htmlContent) {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = htmlContent;
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-overlay') closeModal();
+        });
+
+        function switchPage(page) {
+            currentPage = page;
+            // Update active nav style
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.page === page) {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all';
+                }
+            });
+
+            // Update header title
+            const titles = {
+                'dashboard': 'Dashboard Utama',
+                'jadwal-mengajar': 'Jadwal Mengajar Guru',
+                'jadwal-ujian': 'Jadwal Ujian, Minat Bakat & TKA',
+                'perangkat-guru': 'Pelaporan Perangkat Ajar Guru',
+                'supervisi-guru': 'Jadwal & Hasil Supervisi Guru',
+                'guru-wali': 'Pelaporan Guru Wali / Wali Kelas',
+                'laporan-kepsek': 'Laporan Eksekutif Kepala Sekolah'
+            };
+            document.getElementById('page-title').textContent = titles[page] || 'SIM-Kurikulum';
+
+            // Close sidebar on mobile
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (!sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+            }
+
+            renderCurrentPage();
+        }
+
+        function renderCurrentPage() {
+            const main = document.getElementById('main-content');
+            switch (currentPage) {
+                case 'dashboard': renderDashboard(main); break;
+                case 'jadwal-mengajar': renderJadwalMengajar(main); break;
+                case 'jadwal-ujian': renderJadwalUjian(main); break;
+                case 'perangkat-guru': renderPerangkatGuru(main); break;
+                case 'supervisi-guru': renderSupervisiGuru(main); break;
+                case 'guru-wali': renderGuruWali(main); break;
+                case 'laporan-kepsek': renderLaporanKepsek(main); break;
+            }
+            lucide.createIcons();
+        }
+
+        // Helper badges
+        function getStatusBadge(status) {
+            const map = {
+                'Lengkap': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Sudah Lapor': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Selesai': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'Revisi': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Menunggu Verifikasi': 'bg-amber-50 text-amber-700 border-amber-200',
+                'Berlangsung': 'bg-blue-50 text-blue-700 border-blue-200',
+                'Terjadwal': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                'Belum Lengkap': 'bg-rose-50 text-rose-700 border-rose-200',
+                'Belum Lapor': 'bg-rose-50 text-rose-700 border-rose-200',
+            };
+            const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${cls}">${status}</span>`;
+        }
+
+        // ==========================================
+        // 3. PAGE 1: DASHBOARD UTAMA
+        // ==========================================
+        function renderDashboard(container) {
+            const totalGuru = appData.perangkatGuru.length;
+            const lengkapCount = appData.perangkatGuru.filter(p => p.status === 'Lengkap').length;
+            const pctPerangkat = totalGuru ? Math.round((lengkapCount / totalGuru) * 100) : 0;
+
+            const supervisiAktif = appData.supervisiGuru.filter(s => s.status !== 'Selesai').length;
+            const waliSudah = appData.guruWali.filter(w => w.status === 'Sudah Lapor').length;
+            const pctWali = appData.guruWali.length ? Math.round((waliSudah / appData.guruWali.length) * 100) : 0;
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <!-- Welcome Banner -->
+                    <div class="bg-gradient-to-r from-navy-900 via-blue-900 to-navy-800 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-bold">Selamat Datang di SIM-Kurikulum 👋</h3>
+                            <p class="text-blue-200 text-sm mt-1">SMA Negeri 1 Mendo Barat • Pantau jadwal, perangkat ajar, supervisi, dan laporan wali kelas secara terpadu.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <button onclick="switchPage('jadwal-mengajar')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-navy-900 text-sm font-semibold hover:bg-blue-50 transition-colors shadow-sm">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+                            </button>
+                            <button onclick="switchPage('laporan-kepsek')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-sm font-semibold hover:bg-emerald-600 transition-colors shadow-sm">
+                                <i data-lucide="file-down" class="w-4 h-4"></i> Laporan Kepsek
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Metric Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium text-slate-500">Total Guru Terdata</p>
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i data-lucide="users" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-3xl font-bold text-slate-900 mt-3">${totalGuru}</p>
+                            <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                                <span class="text-emerald-600 font-semibold">${appData.jadwalMengajar.length}</span> sesi jadwal aktif
+                            </p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium text-slate-500">Perangkat Terkumpul</p>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="folder-check" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-3xl font-bold text-slate-900 mt-3">${pctPerangkat}%</p>
+                            <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+                                <div class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: ${pctPerangkat}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium text-slate-500">Jadwal Supervisi Aktif</p>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-3xl font-bold text-slate-900 mt-3">${supervisiAktif}</p>
+                            <p class="text-xs text-slate-500 mt-1">Dari total ${appData.supervisiGuru.length} jadwal supervisi</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm font-medium text-slate-500">Laporan Guru Wali</p>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <p class="text-3xl font-bold text-slate-900 mt-3">${pctWali}%</p>
+                            <p class="text-xs text-slate-500 mt-1">${waliSudah} dari ${appData.guruWali.length} kelas sudah melapor</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Agenda Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart 1: Perangkat Ajar -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-1">Status Perangkat Ajar</h4>
+                            <p class="text-xs text-slate-500 mb-4">Distribusi kelengkapan dokumen guru</p>
+                            <div class="relative h-56 flex items-center justify-center">
+                                <canvas id="chartPerangkat"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Supervisi Guru -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-1">Progres Supervisi Akademik</h4>
+                            <p class="text-xs text-slate-500 mb-4">Jumlah guru per tahap supervisi</p>
+                            <div class="relative h-56">
+                                <canvas id="chartSupervisi"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Agenda Terdekat -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h4 class="font-bold text-slate-800">Agenda Terdekat</h4>
+                                    <p class="text-xs text-slate-500">UTS, Minat Bakat & TKA</p>
+                                </div>
+                                <button onclick="switchPage('jadwal-ujian')" class="text-xs font-semibold text-blue-600 hover:underline">Lihat Semua</button>
+                            </div>
+                            <div class="space-y-3 flex-1 overflow-y-auto pr-1">
+                                ${appData.jadwalUjian.slice(0, 4).map(u => {
+                                    const badgeColor = u.jenis === 'UTS' ? 'bg-blue-100 text-blue-700' : u.jenis === 'MinatBakat' ? 'bg-purple-100 text-purple-700' : 'bg-emerald-100 text-emerald-700';
+                                    const label = u.jenis === 'MinatBakat' ? 'Minat Bakat' : u.jenis;
+                                    return `
+                                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3">
+                                        <span class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase shrink-0 ${badgeColor}">${label}</span>
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-semibold text-slate-800 truncate">${u.mapel}</p>
+                                            <p class="text-xs text-slate-500">${u.tanggal} • ${u.waktu}</p>
+                                            <p class="text-xs text-slate-500 truncate">${u.ruang} (${u.kelas})</p>
+                                        </div>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Render Charts using Chart.js
+            setTimeout(() => {
+                if (chartInstance1) chartInstance1.destroy();
+                if (chartInstance2) chartInstance2.destroy();
+
+                const ctx1 = document.getElementById('chartPerangkat');
+                if (ctx1) {
+                    const pLengkap = appData.perangkatGuru.filter(p => p.status === 'Lengkap').length;
+                    const pRevisi = appData.perangkatGuru.filter(p => p.status === 'Revisi').length;
+                    const pBelum = appData.perangkatGuru.filter(p => p.status === 'Belum Lengkap').length;
+
+                    chartInstance1 = new Chart(ctx1, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Lengkap', 'Revisi', 'Belum Lengkap'],
+                            datasets: [{
+                                data: [pLengkap, pRevisi, pBelum],
+                                backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '68%',
+                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+                        }
+                    });
+                }
+
+                const ctx2 = document.getElementById('chartSupervisi');
+                if (ctx2) {
+                    const sPra = appData.supervisiGuru.filter(s => s.tahap === 'Pra-Observasi').length;
+                    const sObs = appData.supervisiGuru.filter(s => s.tahap === 'Observasi').length;
+                    const sPasca = appData.supervisiGuru.filter(s => s.tahap === 'Pasca-Observasi').length;
+
+                    chartInstance2 = new Chart(ctx2, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Pra-Observasi', 'Observasi', 'Pasca-Observasi'],
+                            datasets: [{
+                                label: 'Jumlah Guru',
+                                data: [sPra, sObs, sPasca],
+                                backgroundColor: ['#6366f1', '#3b82f6', '#10b981'],
+                                borderRadius: 8
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                        }
+                    });
+                }
+            }, 50);
+        }
+
+        // ==========================================
+        // 4. PAGE 2: JADWAL MENGAJAR GURU
+        // ==========================================
+        function renderJadwalMengajar(container) {
+            // Calculate JP per teacher
+            const jpMap = {};
+            appData.jadwalMengajar.forEach(j => {
+                jpMap[j.guru] = (jpMap[j.guru] || 0) + Number(j.jp || 0);
+            });
+
+            const uniqueKelas = [...new Set(appData.jadwalMengajar.map(j => j.kelas))].sort();
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- Toolbar -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+                        <div class="flex flex-wrap gap-2 flex-1">
+                            <div class="relative flex-1 min-w-[200px]">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="filter-jadwal-search" oninput="filterJadwalTable()" type="text" placeholder="Cari guru atau mapel..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <select id="filter-jadwal-hari" onchange="filterJadwalTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Semua Hari</option>
+                                <option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option>
+                            </select>
+                            <select id="filter-jadwal-kelas" onchange="filterJadwalTable()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Semua Kelas</option>
+                                ${uniqueKelas.map(k => `<option value="${k}">${k}</option>`).join('')}
+                            </select>
+                        </div>
+                        <button onclick="openJadwalModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal
+                        </button>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                        <th class="px-5 py-3.5">Hari & Jam</th>
+                                        <th class="px-5 py-3.5">Kelas</th>
+                                        <th class="px-5 py-3.5">Mata Pelajaran</th>
+                                        <th class="px-5 py-3.5">Nama Guru</th>
+                                        <th class="px-5 py-3.5">Beban (JP)</th>
+                                        <th class="px-5 py-3.5">Ruang</th>
+                                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jadwal-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Filled by filterJadwalTable() -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- JP Summary Chips -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h4 class="text-sm font-bold text-slate-800 mb-3">Indikator Total Beban Mengajar (JP/Minggu)</h4>
+                        <div class="flex flex-wrap gap-2">
+                            ${Object.entries(jpMap).map(([guru, totalJp]) => `
+                                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                                    <span class="font-medium text-slate-700">${guru}</span>
+                                    <span class="px-2 py-0.5 rounded-full font-bold ${totalJp >= 4 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}">${totalJp} JP</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            filterJadwalTable();
+        }
+
+        function filterJadwalTable() {
+            const q = (document.getElementById('filter-jadwal-search')?.value || '').toLowerCase();
+            const hari = document.getElementById('filter-jadwal-hari')?.value || '';
+            const kelas = document.getElementById('filter-jadwal-kelas')?.value || '';
+
+            const filtered = appData.jadwalMengajar.filter(j => {
+                const matchQ = j.guru.toLowerCase().includes(q) || j.mapel.toLowerCase().includes(q);
+                const matchH = !hari || j.hari === hari;
+                const matchK = !kelas || j.kelas === kelas;
+                return matchQ && matchH && matchK;
+            });
+
+            const tbody = document.getElementById('jadwal-table-body');
+            if (!tbody) return;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada jadwal mengajar yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(j => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-800">${j.hari}</div>
+                        <div class="text-xs text-slate-500">${j.jam}</div>
+                    </td>
+                    <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold text-xs">${j.kelas}</span></td>
+                    <td class="px-5 py-3.5 font-medium text-slate-900">${j.mapel}</td>
+                    <td class="px-5 py-3.5 text-slate-700">${j.guru}</td>
+                    <td class="px-5 py-3.5"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700">${j.jp} JP</span></td>
+                    <td class="px-5 py-3.5 text-slate-600">${j.ruang}</td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                        <button onclick="openJadwalModal(${j.id})" class="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="deleteJadwal(${j.id})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openJadwalModal(id = null) {
+            const item = id ? appData.jadwalMengajar.find(j => j.id === id) : null;
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">${item ? 'Edit' : 'Tambah'} Jadwal Mengajar</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="saveJadwal(event, ${id})" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Hari</label>
+                                <select name="hari" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    ${['Senin','Selasa','Rabu','Kamis','Jumat'].map(h => `<option ${item?.hari === h ? 'selected' : ''}>${h}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Pelajaran</label>
+                                <input name="jam" required value="${item?.jam || '07.30 - 09.00'}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                                <input name="kelas" required value="${item?.kelas || ''}" placeholder="Contoh: X-1 / XI-IPA 1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Ruang</label>
+                                <input name="ruang" required value="${item?.ruang || ''}" placeholder="Contoh: R.101" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                            <input name="mapel" required value="${item?.mapel || ''}" placeholder="Contoh: Matematika" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
+                                <input name="guru" required value="${item?.guru || ''}" placeholder="Nama lengkap & gelar" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Beban (JP)</label>
+                                <input name="jp" type="number" min="1" max="12" required value="${item?.jp || 4}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700">Simpan Jadwal</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveJadwal(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const obj = {
+                id: id || Date.now(),
+                hari: fd.get('hari'),
+                jam: fd.get('jam'),
+                kelas: fd.get('kelas'),
+                ruang: fd.get('ruang'),
+                mapel: fd.get('mapel'),
+                guru: fd.get('guru'),
+                jp: Number(fd.get('jp'))
+            };
+            if (id) {
+                const idx = appData.jadwalMengajar.findIndex(j => j.id === id);
+                if (idx > -1) appData.jadwalMengajar[idx] = obj;
+                showToast('Jadwal mengajar berhasil diperbarui.');
+            } else {
+                appData.jadwalMengajar.push(obj);
+                showToast('Jadwal mengajar baru ditambahkan.');
+            }
+            saveData();
+            closeModal();
+            renderJadwalMengajar(document.getElementById('main-content'));
+        }
+
+        function deleteJadwal(id) {
+            appData.jadwalMengajar = appData.jadwalMengajar.filter(j => j.id !== id);
+            saveData();
+            renderJadwalMengajar(document.getElementById('main-content'));
+            showToast('Jadwal mengajar dihapus.');
+        }
+
+        // ==========================================
+        // 5. PAGE 3: JADWAL UJIAN, MINAT BAKAT & TKA
+        // ==========================================
+        function renderJadwalUjian(container) {
+            const tabs = [
+                { id: 'UTS', label: 'UTS Ganjil & Genap', icon: 'file-text' },
+                { id: 'MinatBakat', label: 'Tes Minat Bakat', icon: 'sparkles' },
+                { id: 'TKA', label: 'Jadwal TKA', icon: 'award' },
+            ];
+
+            const list = appData.jadwalUjian.filter(u => u.jenis === currentUjianTab);
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- Tabs & Add Button -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="inline-flex p-1 bg-slate-200/70 rounded-xl overflow-x-auto">
+                            ${tabs.map(t => `
+                                <button onclick="currentUjianTab='${t.id}'; renderJadwalUjian(document.getElementById('main-content'))" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all ${currentUjianTab === t.id ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                                    ${t.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <button onclick="openUjianModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal ${currentUjianTab === 'MinatBakat' ? 'Minat Bakat' : currentUjianTab}
+                        </button>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                        <th class="px-5 py-3.5">Tanggal & Waktu</th>
+                                        <th class="px-5 py-3.5">Semester</th>
+                                        <th class="px-5 py-3.5">${currentUjianTab === 'MinatBakat' ? 'Kegiatan / Jenis Tes' : 'Mata Pelajaran / Uji'}</th>
+                                        <th class="px-5 py-3.5">Sasaran Kelas</th>
+                                        <th class="px-5 py-3.5">Ruang / Lokasi</th>
+                                        <th class="px-5 py-3.5">${currentUjianTab === 'MinatBakat' ? 'Konselor / BK' : 'Pengawas'}</th>
+                                        <th class="px-5 py-3.5">Sesi / Ket.</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${list.length === 0 ? `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Belum ada jadwal terdaftar.</td></tr>` :
+                                    list.map(u => `
+                                        <tr class="hover:bg-slate-50 transition-colors">
+                                            <td class="px-5 py-3.5">
+                                                <div class="font-semibold text-slate-800">${u.tanggal}</div>
+                                                <div class="text-xs text-slate-500">${u.waktu}</div>
+                                            </td>
+                                            <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md text-xs font-semibold ${u.semester === 'Ganjil' ? 'bg-blue-50 text-blue-700' : 'bg-purple-50 text-purple-700'}">${u.semester}</span></td>
+                                            <td class="px-5 py-3.5 font-medium text-slate-900">${u.mapel}</td>
+                                            <td class="px-5 py-3.5 text-slate-700">${u.kelas}</td>
+                                            <td class="px-5 py-3.5 text-slate-600">${u.ruang}</td>
+                                            <td class="px-5 py-3.5 text-slate-700">${u.pengawas}</td>
+                                            <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${u.keterangan}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function openUjianModal() {
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">Tambah Jadwal ${currentUjianTab === 'MinatBakat' ? 'Tes Minat Bakat' : currentUjianTab}</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="saveUjian(event)" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                                <input name="tanggal" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu</label>
+                                <input name="waktu" required value="07.30 - 09.30" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                                <select name="semester" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    <option>Ganjil</option><option>Genap</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Sesi / Keterangan</label>
+                                <input name="keterangan" required value="Sesi 1" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran / Jenis Tes</label>
+                            <input name="mapel" required placeholder="Contoh: Matematika / Psikotes" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Sasaran Kelas</label>
+                                <input name="kelas" required placeholder="Contoh: XII-IPA" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Ruang / Lokasi</label>
+                                <input name="ruang" required placeholder="Contoh: Aula Utama" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Pengawas / Penanggung Jawab</label>
+                            <input name="pengawas" required placeholder="Nama Guru / BK" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveUjian(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appData.jadwalUjian.push({
+                id: Date.now(),
+                jenis: currentUjianTab,
+                semester: fd.get('semester'),
+                tanggal: fd.get('tanggal'),
+                waktu: fd.get('waktu'),
+                mapel: fd.get('mapel'),
+                kelas: fd.get('kelas'),
+                ruang: fd.get('ruang'),
+                pengawas: fd.get('pengawas'),
+                keterangan: fd.get('keterangan')
+            });
+            saveData();
+            closeModal();
+            renderJadwalUjian(document.getElementById('main-content'));
+            showToast('Jadwal ujian berhasil ditambahkan.');
+        }
+
+        // ==========================================
+        // 6. PAGE 4: PELAPORAN PERANGKAT GURU
+        // ==========================================
+        function renderPerangkatGuru(container) {
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-3 items-center justify-between">
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <span class="text-sm font-semibold text-slate-700">Filter Status:</span>
+                            <select id="filter-perangkat-status" onchange="renderPerangkatRows()" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Semua Status</option>
+                                <option value="Lengkap">Lengkap</option>
+                                <option value="Revisi">Revisi</option>
+                                <option value="Belum Lengkap">Belum Lengkap</option>
+                            </select>
+                        </div>
+                        <p class="text-xs text-slate-500">Klik tombol <b>Perbarui</b> untuk memvalidasi kelengkapan dokumen perangkat ajar guru.</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                        <th class="px-5 py-3.5">Nama Guru & Mapel</th>
+                                        <th class="px-3 py-3.5 text-center">ATP</th>
+                                        <th class="px-3 py-3.5 text-center">Modul</th>
+                                        <th class="px-3 py-3.5 text-center">Prota</th>
+                                        <th class="px-3 py-3.5 text-center">Promes</th>
+                                        <th class="px-3 py-3.5 text-center">KKTP</th>
+                                        <th class="px-3 py-3.5 text-center">Asesmen</th>
+                                        <th class="px-5 py-3.5">Status</th>
+                                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="perangkat-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderPerangkatRows();
+        }
+
+        function renderPerangkatRows() {
+            const statusFilter = document.getElementById('filter-perangkat-status')?.value || '';
+            const rows = appData.perangkatGuru.filter(p => !statusFilter || p.status === statusFilter);
+            const tbody = document.getElementById('perangkat-table-body');
+            if (!tbody) return;
+
+            const checkIcon = (val) => val 
+                ? `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 mx-auto"></i>` 
+                : `<i data-lucide="x-circle" class="w-4 h-4 text-rose-400 mx-auto"></i>`;
+
+            tbody.innerHTML = rows.map(p => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-900">${p.guru}</div>
+                        <div class="text-xs text-slate-500">${p.mapel} • Tgl: ${p.tanggal}</div>
+                    </td>
+                    <td class="px-3 py-3.5">${checkIcon(p.atp)}</td>
+                    <td class="px-3 py-3.5">${checkIcon(p.modul)}</td>
+                    <td class="px-3 py-3.5">${checkIcon(p.prota)}</td>
+                    <td class="px-3 py-3.5">${checkIcon(p.promes)}</td>
+                    <td class="px-3 py-3.5">${checkIcon(p.kktp)}</td>
+                    <td class="px-3 py-3.5">${checkIcon(p.asesmen)}</td>
+                    <td class="px-5 py-3.5">${getStatusBadge(p.status)}</td>
+                    <td class="px-5 py-3.5 text-right">
+                        <button onclick="openPerangkatModal(${p.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">Perbarui</button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function openPerangkatModal(id) {
+            const p = appData.perangkatGuru.find(item => item.id === id);
+            if (!p) return;
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-900">Verifikasi Perangkat Ajar</h3>
+                            <p class="text-xs text-slate-500">${p.guru} (${p.mapel})</p>
+                        </div>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="savePerangkat(event, ${id})" class="space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            ${[
+                                ['atp', 'ATP / Silabus'], ['modul', 'Modul Ajar'], ['prota', 'Prota'],
+                                ['promes', 'Promes'], ['kktp', 'KKTP'], ['asesmen', 'Asesmen']
+                            ].map(([key, label]) => `
+                                <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                                    <input type="checkbox" name="${key}" ${p[key] ? 'checked' : ''} class="rounded text-blue-600 focus:ring-blue-500 w-4 h-4">
+                                    <span>${label}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status Laporan</label>
+                                <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    ${['Lengkap', 'Revisi', 'Belum Lengkap'].map(s => `<option ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Kumpul</label>
+                                <input name="tanggal" type="date" value="${p.tanggal !== '-' ? p.tanggal : '2026-10-20'}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Kurikulum</label>
+                            <textarea name="catatan" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${p.catatan || ''}</textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Simpan Verifikasi</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function savePerangkat(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const idx = appData.perangkatGuru.findIndex(item => item.id === id);
+            if (idx > -1) {
+                appData.perangkatGuru[idx] = {
+                    ...appData.perangkatGuru[idx],
+                    atp: fd.get('atp') === 'on',
+                    modul: fd.get('modul') === 'on',
+                    prota: fd.get('prota') === 'on',
+                    promes: fd.get('promes') === 'on',
+                    kktp: fd.get('kktp') === 'on',
+                    asesmen: fd.get('asesmen') === 'on',
+                    status: fd.get('status'),
+                    tanggal: fd.get('tanggal'),
+                    catatan: fd.get('catatan')
+                };
+                saveData();
+                closeModal();
+                renderPerangkatRows();
+                showToast('Status perangkat ajar berhasil diperbarui.');
+            }
+        }
+
+        // ==========================================
+        // 7. PAGE 5: JADWAL SUPERVISI GURU
+        // ==========================================
+        function renderSupervisiGuru(container) {
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-sm text-slate-600">Manajemen jadwal supervisi akademik kelas beserta pencatatan skor observasi.</p>
+                        <button onclick="openSupervisiModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Jadwal Supervisi
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                        <th class="px-5 py-3.5">Nama Guru & Mapel</th>
+                                        <th class="px-5 py-3.5">Supervisor</th>
+                                        <th class="px-5 py-3.5">Tanggal & Jam</th>
+                                        <th class="px-5 py-3.5">Tahap</th>
+                                        <th class="px-5 py-3.5">Skor</th>
+                                        <th class="px-5 py-3.5">Status</th>
+                                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${appData.supervisiGuru.map(s => `
+                                        <tr class="hover:bg-slate-50 transition-colors">
+                                            <td class="px-5 py-3.5">
+                                                <div class="font-semibold text-slate-900">${s.guru}</div>
+                                                <div class="text-xs text-slate-500">${s.mapel}</div>
+                                            </td>
+                                            <td class="px-5 py-3.5 text-slate-700">${s.supervisor}</td>
+                                            <td class="px-5 py-3.5">
+                                                <div class="font-medium text-slate-800">${s.tanggal}</div>
+                                                <div class="text-xs text-slate-500">Pukul ${s.jam}</div>
+                                            </td>
+                                            <td class="px-5 py-3.5 text-slate-700">${s.tahap}</td>
+                                            <td class="px-5 py-3.5 font-bold ${s.skor >= 85 ? 'text-emerald-600' : 'text-slate-400'}">${s.skor > 0 ? s.skor : '-'}</td>
+                                            <td class="px-5 py-3.5">${getStatusBadge(s.status)}</td>
+                                            <td class="px-5 py-3.5 text-right">
+                                                <button onclick="openSupervisiModal(${s.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors">Input Hasil</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function openSupervisiModal(id = null) {
+            const s = id ? appData.supervisiGuru.find(item => item.id === id) : null;
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">${s ? 'Update / Hasil' : 'Tambah Jadwal'} Supervisi</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="saveSupervisi(event, ${id})" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru</label>
+                                <input name="guru" required value="${s?.guru || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+                                <input name="mapel" required value="${s?.mapel || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Supervisor</label>
+                                <select name="supervisor" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    <option ${s?.supervisor === 'Kepala Sekolah' ? 'selected' : ''}>Kepala Sekolah</option>
+                                    <option ${s?.supervisor === 'Waka Kurikulum' ? 'selected' : ''}>Waka Kurikulum</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                                <input name="tanggal" type="date" required value="${s?.tanggal || '2026-09-10'}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jam</label>
+                                <input name="jam" required value="${s?.jam || '08.00'}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap</label>
+                                <select name="tahap" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    ${['Pra-Observasi','Observasi','Pasca-Observasi'].map(t => `<option ${s?.tahap === t ? 'selected' : ''}>${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                                <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    ${['Terjadwal','Berlangsung','Selesai'].map(st => `<option ${s?.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Skor (0-100)</label>
+                                <input name="skor" type="number" min="0" max="100" value="${s?.skor || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan / Umpan Balik</label>
+                            <textarea name="catatan" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${s?.catatan || ''}</textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveSupervisi(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const obj = {
+                id: id || Date.now(),
+                guru: fd.get('guru'),
+                mapel: fd.get('mapel'),
+                supervisor: fd.get('supervisor'),
+                tanggal: fd.get('tanggal'),
+                jam: fd.get('jam'),
+                tahap: fd.get('tahap'),
+                status: fd.get('status'),
+                skor: Number(fd.get('skor')),
+                catatan: fd.get('catatan')
+            };
+            if (id) {
+                const idx = appData.supervisiGuru.findIndex(item => item.id === id);
+                if (idx > -1) appData.supervisiGuru[idx] = obj;
+                showToast('Data supervisi diperbarui.');
+            } else {
+                appData.supervisiGuru.push(obj);
+                showToast('Jadwal supervisi baru ditambahkan.');
+            }
+            saveData();
+            closeModal();
+            renderSupervisiGuru(document.getElementById('main-content'));
+        }
+
+        // ==========================================
+        // 8. PAGE 6: PELAPORAN GURU WALI
+        // ==========================================
+        function renderGuruWali(container) {
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-sm text-slate-600">Rekap laporan bulanan perkembangan akademik, kehadiran, dan catatan khusus siswa dari Wali Kelas.</p>
+                        <button onclick="openWaliModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm shrink-0">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Tambah Laporan Wali
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        ${appData.guruWali.map(w => `
+                            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4 hover:shadow-md transition-shadow">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Kelas ${w.kelas}</span>
+                                            <h4 class="font-bold text-slate-900 mt-0.5">${w.wali}</h4>
+                                            <p class="text-xs text-slate-500">Periode: ${w.periode}</p>
+                                        </div>
+                                        ${getStatusBadge(w.status)}
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2 mt-4">
+                                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                            <p class="text-[11px] text-slate-500">Kehadiran</p>
+                                            <p class="text-base font-bold text-slate-800">${w.kehadiran}%</p>
+                                        </div>
+                                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                            <p class="text-[11px] text-slate-500">Akademik</p>
+                                            <p class="text-sm font-bold text-slate-800 truncate">${w.akademik}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 mt-3 line-clamp-2 italic">"${w.catatan}"</p>
+                                </div>
+                                <div class="flex justify-end pt-3 border-t border-slate-100">
+                                    <button onclick="openWaliModal(${w.id})" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-800">
+                                        <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Verifikasi / Edit
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function openWaliModal(id = null) {
+            const w = id ? appData.guruWali.find(item => item.id === id) : null;
+            openModal(`
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900">${w ? 'Verifikasi / Edit' : 'Tambah'} Laporan Guru Wali</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    </div>
+                    <form onsubmit="saveWali(event, ${id})" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                                <input name="kelas" required value="${w?.kelas || ''}" placeholder="Contoh: X-3" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Periode</label>
+                                <input name="periode" required value="${w?.periode || 'Oktober 2026'}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Kelas</label>
+                            <input name="wali" required value="${w?.wali || ''}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kehadiran (%)</label>
+                                <input name="kehadiran" type="number" step="0.1" min="0" max="100" required value="${w?.kehadiran || 95}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Perkembangan</label>
+                                <select name="akademik" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    ${['Sangat Baik','Baik','Cukup Baik','Cukup','Perlu Pembinaan'].map(a => `<option ${w?.akademik === a ? 'selected' : ''}>${a}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                                <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+                                    ${['Sudah Lapor','Menunggu Verifikasi','Belum Lapor'].map(st => `<option ${w?.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Khusus Siswa</label>
+                            <textarea name="catatan" rows="2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">${w?.catatan || ''}</textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700">Simpan Laporan</button>
+                        </div>
+                    </form>
+                </div>
+            `);
+        }
+
+        function saveWali(e, id) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const obj = {
+                id: id || Date.now(),
+                kelas: fd.get('kelas'),
+                wali: fd.get('wali'),
+                periode: fd.get('periode'),
+                kehadiran: Number(fd.get('kehadiran')),
+                akademik: fd.get('akademik'),
+                status: fd.get('status'),
+                catatan: fd.get('catatan')
+            };
+            if (id) {
+                const idx = appData.guruWali.findIndex(item => item.id === id);
+                if (idx > -1) appData.guruWali[idx] = obj;
+                showToast('Laporan guru wali berhasil diverifikasi/diperbarui.');
+            } else {
+                appData.guruWali.push(obj);
+                showToast('Laporan guru wali baru ditambahkan.');
+            }
+            saveData();
+            closeModal();
+            renderGuruWali(document.getElementById('main-content'));
+        }
+
+        // ==========================================
+        // 9. PAGE 7: LAPORAN EKSEKUTIF KEPALA SEKOLAH
+        // ==========================================
+        function renderLaporanKepsek(container) {
+            const totalGuru = appData.perangkatGuru.length;
+            const lengkap = appData.perangkatGuru.filter(p => p.status === 'Lengkap').length;
+            const pctPerangkat = totalGuru ? Math.round((lengkap / totalGuru) * 100) : 0;
+
+            const supSelesai = appData.supervisiGuru.filter(s => s.status === 'Selesai');
+            const avgSkorSup = supSelesai.length 
+                ? (supSelesai.reduce((acc, s) => acc + s.skor, 0) / supSelesai.length).toFixed(1) 
+                : '-';
+
+            const waliSudah = appData.guruWali.filter(w => w.status === 'Sudah Lapor').length;
+            const avgKehadiran = appData.guruWali.length 
+                ? (appData.guruWali.reduce((acc, w) => acc + w.kehadiran, 0) / appData.guruWali.length).toFixed(1) 
+                : 0;
+
+            container.innerHTML = `
+                <div class="space-y-5">
+                    <!-- Action Bar (Hidden on Print) -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Ringkasan Eksekutif Kinerja Kurikulum</h3>
+                            <p class="text-xs text-slate-500">Dokumen ini mengagregasi data secara otomatis dari seluruh modul SIM-Kurikulum.</p>
+                        </div>
+                        <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors shadow-sm">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Cetak / Ekspor Laporan (Print View)
+                        </button>
+                    </div>
+
+                    <!-- Printable Document Area -->
+                    <div id="print-area" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 text-slate-900">
+                        <!-- Official Kop Surat -->
+                        <div class="border-b-4 border-double border-slate-900 pb-4 mb-6 text-center">
+                            <p class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-slate-700">Pemerintah Provinsi Kepulauan Bangka Belitung</p>
+                            <p class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-slate-700">Dinas Pendidikan</p>
+                            <h2 class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide mt-1">SMA Negeri 1 Mendo Barat</h2>
+                            <p class="text-xs text-slate-600 mt-1">Jl. Raya Mendo Barat, Kec. Mendo Barat, Kab. Bangka, Prov. Kepulauan Bangka Belitung • Kode Pos 33173</p>
+                        </div>
+
+                        <div class="text-center mb-6">
+                            <h3 class="text-base sm:text-lg font-bold uppercase underline">Laporan Eksekutif Manajemen Kurikulum</h3>
+                            <p class="text-xs text-slate-600 mt-1">Tahun Ajaran 2025/2026 • Semester Ganjil</p>
+                        </div>
+
+                        <!-- Executive Summary Table -->
+                        <div class="mb-6">
+                            <h4 class="text-sm font-bold uppercase mb-2 text-slate-800">I. Ringkasan Capaian Indikator Utama</h4>
+                            <table class="w-full border-collapse border border-slate-400 text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100">
+                                        <th class="border border-slate-400 px-3 py-2 text-left">Indikator Kinerja</th>
+                                        <th class="border border-slate-400 px-3 py-2 text-center w-36">Capaian</th>
+                                        <th class="border border-slate-400 px-3 py-2 text-left">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="border border-slate-400 px-3 py-2">Sesi Jadwal Mengajar Terjadwal</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center font-bold">${appData.jadwalMengajar.length} Sesi</td>
+                                        <td class="border border-slate-400 px-3 py-2">Tersebar di seluruh rombel kelas X, XI, dan XII</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-400 px-3 py-2">Kelengkapan Perangkat Ajar Guru</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center font-bold">${pctPerangkat}%</td>
+                                        <td class="border border-slate-400 px-3 py-2">${lengkap} dari ${totalGuru} guru berstatus Lengkap</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-400 px-3 py-2">Pelaksanaan Supervisi Akademik</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center font-bold">${supSelesai.length} / ${appData.supervisiGuru.length}</td>
+                                        <td class="border border-slate-400 px-3 py-2">Rata-rata skor supervisi selesai: <b>${avgSkorSup}</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-400 px-3 py-2">Pelaporan Guru Wali / Wali Kelas</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center font-bold">${waliSudah} / ${appData.guruWali.length}</td>
+                                        <td class="border border-slate-400 px-3 py-2">Rata-rata tingkat kehadiran siswa: <b>${avgKehadiran}%</b></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-slate-400 px-3 py-2">Agenda Ujian, Minat Bakat & TKA</td>
+                                        <td class="border border-slate-400 px-3 py-2 text-center font-bold">${appData.jadwalUjian.length} Agenda</td>
+                                        <td class="border border-slate-400 px-3 py-2">Terjadwal rapi untuk Semester Ganjil & Genap</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Detail Rekap Perangkat -->
+                        <div class="mb-8">
+                            <h4 class="text-sm font-bold uppercase mb-2 text-slate-800">II. Rekapitulasi Status Perangkat Ajar Guru</h4>
+                            <table class="w-full border-collapse border border-slate-400 text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100">
+                                        <th class="border border-slate-400 px-3 py-1.5 text-center w-10">No</th>
+                                        <th class="border border-slate-400 px-3 py-1.5 text-left">Nama Guru</th>
+                                        <th class="border border-slate-400 px-3 py-1.5 text-left">Mata Pelajaran</th>
+                                        <th class="border border-slate-400 px-3 py-1.5 text-center">Status</th>
+                                        <th class="border border-slate-400 px-3 py-1.5 text-left">Catatan Kurikulum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${appData.perangkatGuru.map((p, i) => `
+                                        <tr>
+                                            <td class="border border-slate-400 px-3 py-1.5 text-center">${i + 1}</td>
+                                            <td class="border border-slate-400 px-3 py-1.5">${p.guru}</td>
+                                            <td class="border border-slate-400 px-3 py-1.5">${p.mapel}</td>
+                                            <td class="border border-slate-400 px-3 py-1.5 text-center font-semibold">${p.status}</td>
+                                            <td class="border border-slate-400 px-3 py-1.5">${p.catatan || '-'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Signatures -->
+                        <div class="grid grid-cols-2 gap-8 mt-12 text-sm">
+                            <div class="text-center">
+                                <p>Mengetahui,</p>
+                                <p class="font-semibold">Kepala SMA Negeri 1 Mendo Barat</p>
+                                <div class="h-20"></div>
+                                <p class="font-bold underline">( ________________________ )</p>
+                                <p class="text-xs text-slate-600">NIP. ........................................</p>
+                            </div>
+                            <div class="text-center">
+                                <p>Mendo Barat, 29 Desember 2026</p>
+                                <p class="font-semibold">Wakil Kepala Bidang Kurikulum</p>
+                                <div class="h-20"></div>
+                                <p class="font-bold underline">( ________________________ )</p>
+                                <p class="text-xs text-slate-600">NIP. ........................................</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 10. INITIALIZE APPLICATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCurrentPage();
+        });
+    </script>
+</body>
+</html>
